@@ -1,0 +1,79 @@
+﻿@model IEnumerable<TP2.Models.Movie>
+@inject TP2.Models.ReviewService ReviewService  
+@{
+    var currentPage = (int)ViewData["Page"]!;
+    var totalPages = (int)ViewData["TotalPages"]!;
+}
+
+<h2>Movie List</h2>
+
+<p>
+    <a asp-action="Create">Create New Movie</a>
+</p>
+
+<table class="table">
+    <thead>
+    <tr>
+        <th>
+            <a asp-action="Index"
+               asp-route-sortOrder="@ViewData["NameSort"]"
+               asp-route-pageSize="@ViewData["PageSize"]">Name</a>
+        </th>
+        <th>
+            <a asp-action="Index"
+               asp-route-sortOrder="@ViewData["GenreSort"]"
+               asp-route-pageSize="@ViewData["PageSize"]">Genre</a>
+        </th>
+        <th>Actions</th>
+        <th>Review</th>   
+    </tr>
+    </thead>
+
+    <tbody>
+    @foreach (var movie in Model)
+    {
+        var reviews = await ReviewService.GetByMovieAsync(movie.Id);  
+
+        <tr>
+            <td>@movie.Name</td>
+            <td>@movie.Genre?.Name</td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@movie.Id">Edit</a> |
+                <a asp-action="Delete" asp-route-id="@movie.Id">Delete</a> 
+                @if (movie.IsAvailable)
+                {
+                    <text> | </text><a asp-action="Details" asp-route-id="@movie.Id">Louer</a>
+                }
+            </td>
+            <td>  
+                <a asp-action="Details" asp-route-id="@movie.Id">
+                    @if (reviews.Any())
+                    {
+                        <span>★ @reviews.Average(r => r.Rating).ToString("0.0") (@reviews.Count)</span>
+                    }
+                    else
+                    {
+                        <span>No reviews</span>
+                    }
+                </a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<nav>
+    <a asp-action="Index"
+       asp-route-page="@(currentPage - 1)"
+       asp-route-sortOrder="@ViewData["SortOrder"]"
+       asp-route-pageSize="@ViewData["PageSize"]"
+       class="btn btn-outline-primary @(currentPage <= 1 ? "disabled" : "")">Previous</a>
+
+    <span>Page @currentPage / @totalPages</span>
+
+    <a asp-action="Index"
+       asp-route-page="@(currentPage + 1)"
+       asp-route-sortOrder="@ViewData["SortOrder"]"
+       asp-route-pageSize="@ViewData["PageSize"]"
+       class="btn btn-outline-primary @(currentPage >= totalPages ? "disabled" : "")">Next</a>
+</nav>

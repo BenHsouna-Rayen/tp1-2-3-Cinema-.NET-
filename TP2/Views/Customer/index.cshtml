@@ -1,0 +1,33 @@
+﻿@model IEnumerable<TP2.ViewModels.CustomerListViewModel>
+
+@{
+    ViewData["Title"] = "Customers";
+}
+
+<h1>Customers</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Add customer</a>
+</p>
+
+<table class="table">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Membership</th>
+        <th>Discount</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@c.Name</td>
+            <td>@c.Email</td>
+            <td>@c.MembershipTypeName</td>
+            <td>@c.DiscountRate %</td>
+        </tr>
+    }
+    </tbody>
+</table>

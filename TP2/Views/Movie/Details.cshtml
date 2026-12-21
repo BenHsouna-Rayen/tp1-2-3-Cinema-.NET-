@@ -1,0 +1,67 @@
+﻿@model TP2.Models.Movie
+@{
+    var reviews = (List<TP2.Models.Review>)ViewBag.Reviews;
+}
+
+<h2>@Model.Name</h2>
+<p>Genre: @Model.Genre?.Name</p>
+
+@if (TempData["RentSuccess"] != null)
+{
+    <div class="alert alert-success">@TempData["RentSuccess"]</div>
+}
+@if (TempData["RentError"] != null)
+{
+    <div class="alert alert-danger">@TempData["RentError"]</div>
+}
+
+@if (Model.IsAvailable)
+{
+    <form asp-action="Rent" asp-route-id="@Model.Id" method="post" class="mb-4">
+        <select name="customerId" class="form-control mb-2" asp-items="@ViewBag.Customers"></select>
+        <button type="submit" class="btn btn-success">Louer</button>
+    </form>
+}
+else
+{
+    <p class="text-muted">Ce film est actuellement loué.</p>
+}
+
+<hr />
+
+<h2>Reviews of "@Model.Name"</h2>
+
+@if (!reviews.Any())
+{
+    <p>No reviews for this movie yet.</p>
+}
+else
+{
+    <p>Average: @reviews.Average(r => r.Rating).ToString("0.0") / 5</p>
+
+    <ul>
+        @foreach (var r in reviews)
+        {
+            <li>@r.Rating/5 - @r.Comment</li>
+        }
+    </ul>
+}
+
+<h4>Add a review for "@Model.Name"</h4>
+
+<form asp-action="AddReview" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+
+    <select name="rating">
+        @for (var i = 1; i <= 5; i++)
+        {
+            <option value="@i">@i</option>
+        }
+    </select>
+
+    <input type="text" name="comment" placeholder="Your comment" required />
+
+    <button type="submit">Add</button>
+</form>
+
+<a asp-action="Index">Back to list</a>

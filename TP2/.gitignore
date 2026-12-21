@@ -1,0 +1,14 @@
+﻿# Build output
+bin/
+obj/
+
+# Rider / Visual Studio
+.idea/
+.vs/
+*.user
+*.suo
+
+# SQLite databases (created automatically at startup)
+*.db
+*.db-shm
+*.db-wal
